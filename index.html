@@ -301,6 +301,30 @@ footer b{color:#fff}
   h1{font-size:48px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* 成果展（2026-10-31）：素材來自 /curated/newmedia/ */
+.rs-tracks{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.rs-track{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.rs-track img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block}
+.rs-track figcaption{display:flex;justify-content:space-between;font-size:20px;margin:8px 2px}
+.rs-track audio{width:100%}
+.rs-scenes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:34px}
+.rs-scenes .fig{aspect-ratio:16/9}
+.rs-media{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;align-items:start;margin-bottom:34px}
+.rs-video{margin:0}
+.rs-video video{width:100%;max-height:560px;border-radius:14px;background:#000}
+.rs-video figcaption,.rs-audio b,.rs-deck-head b{display:block;font-size:20px;color:var(--red);font-weight:700}
+.rs-video figcaption{margin-top:10px;color:var(--ink-2)}
+.rs-audio{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.rs-audio p{font-size:21px;color:var(--ink-2);margin:8px 0 14px}
+.rs-audio audio{width:100%}
+.rs-deck-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.rs-deck-head h3{font-family:var(--serif);font-size:28px;line-height:1.35}
+.rs-deck-ctl{display:flex;align-items:center;gap:12px;font-size:20px}
+.rs-deck-ctl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.rs-deck-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;outline:none}
+.rs-deck-track img{flex:0 0 100%;width:100%;height:auto;scroll-snap-align:center;border-radius:14px;background:#000}
+@media(max-width:760px){.rs-tracks,.rs-scenes,.rs-media{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -515,9 +539,13 @@ footer b{color:#fff}
           <div class="cloud" id="wordCloud"></div>
         </div>
         <div class="box">
-          <h4>現場成品</h4>
-          <p style="font-size:20px;color:var(--ink-2)" id="songNote">歌做好後放在這裡，大家可以一起聽、帶回家再聽。</p>
-          <audio controls preload="none" id="songPlayer"><source src="media/suno-live.mp3" type="audio/mpeg"></audio>
+          <h4>現場成品：《新媒體時代來了》（台式搖滾，已出爐）</h4>
+          <p style="font-size:20px;color:var(--ink-2)" id="songNote">各桌接龍的每一句、大鼓、粉紅背心、五十桌盛況，一次寫進歌裡。兩個版本都在這，按下播放就能聽。</p>
+          <div class="rs-tracks">
+            <figure class="rs-track"><img src="/curated/newmedia/img/suno-v1.webp" width="1024" height="1024" loading="lazy" alt="《新媒體時代來了》版本一封面"><figcaption><b>版本一</b><span>4:19</span></figcaption><audio controls preload="none" src="/curated/newmedia/audio/song-v1.mp3"></audio></figure>
+            <figure class="rs-track"><img src="/curated/newmedia/img/suno-v2.jpg" width="1024" height="1024" loading="lazy" alt="《新媒體時代來了》版本二封面"><figcaption><b>版本二</b><span>4:22</span></figcaption><audio controls preload="none" src="/curated/newmedia/audio/song-v2.mp3"></audio></figure>
+          </div>
+          <p style="font-size:20px;margin-top:14px"><a href="/curated/newmedia/suno.html" target="_blank" rel="noopener">看歌詞與 Suno 指令完整版 →</a></p>
         </div>
         <div class="links"><a class="btn small" href="https://suno.com" target="_blank" rel="noopener">打開 Suno</a></div>
       </div>
@@ -656,6 +684,53 @@ footer b{color:#fff}
         <div class="skills" id="skillList"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="results" class="tint">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="num">★</div>
+      <div>
+        <div class="kicker">TODAY'S RESULTS</div>
+        <h2>今天現場的成果：<span class="r">全部在這裡</span></h2>
+        <p class="sub">啟動大會的畫面、現場寫出來的歌、一段錄音變出來的影片與簡報，都收在這一頁，掃進來就能看、能聽、能帶回家。（圖片皆為 AI 模擬圖）</p>
+      </div>
+    </div>
+
+    <div class="rs-scenes">
+      <figure class="fig"><img src="/curated/newmedia/img/guests.jpg" width="1672" height="941" loading="lazy" alt="水晶燈大宴會廳席開五十桌座無虛席"><figcaption>富麗堂皇，桌桌爆滿。</figcaption></figure>
+      <figure class="fig"><img src="/curated/newmedia/img/vests.webp" width="1672" height="941" loading="lazy" alt="理監事團隊穿粉紅色背心在舞台上比讚"><figcaption>理監事團隊，粉紅背心上場。</figcaption></figure>
+      <figure class="fig"><img src="/curated/newmedia/img/drum2.webp" width="1672" height="941" loading="lazy" alt="理事長穿閃亮西裝在舞台上敲大鼓"><figcaption>理事長敲響大鼓，啟動！</figcaption></figure>
+      <figure class="fig"><img src="/curated/newmedia/img/tow.webp" width="1672" height="941" loading="lazy" alt="主持人廣播拖吊車牌，一位賓客急忙起身"><figcaption>插播一則重要廣播……</figcaption></figure>
+    </div>
+
+    <div class="rs-media">
+      <figure class="rs-video">
+        <video controls playsinline preload="none" poster="/curated/newmedia/img/video-poster.jpg"><source src="/curated/newmedia/AI-mvw7e5iv-2.mp4" type="video/mp4"></video>
+        <figcaption><b>短影音・1 分 12 秒</b>零基礎如何用 AI「說」出網頁</figcaption>
+      </figure>
+      <div class="rs-audio">
+        <b>語音導讀・17 分 43 秒</b>
+        <p>用大白話讓 AI 現場除錯：送出沒反應的那一刻，不碰鍵盤，只用一段白話，讓 AI 自己找出問題。</p>
+        <audio controls preload="none" src="/curated/newmedia/AI-mvw7dm8g.m4a"></audio>
+      </div>
+    </div>
+
+    <div class="rs-deck">
+      <div class="rs-deck-head">
+        <div><b>簡報・12 頁</b><h3>動口不動手：語音指揮 AI 的實戰煉金術</h3></div>
+        <div class="rs-deck-ctl">
+          <button type="button" id="rsPrev" aria-label="上一頁">←</button>
+          <span id="rsPos" aria-live="polite">1 / 12</span>
+          <button type="button" id="rsNext" aria-label="下一頁">→</button>
+          <a class="btn small" href="/curated/newmedia/AI-mvw7f2o5-3.pdf" target="_blank" rel="noopener">下載 PDF</a>
+        </div>
+      </div>
+      <div class="rs-deck-track" id="rsDeck" tabindex="0" aria-label="簡報投影片，可左右滑動"><img src="/curated/newmedia/slides/slide-01.webp" width="1600" height="893" loading="lazy" alt="簡報第 1 頁"><img src="/curated/newmedia/slides/slide-02.webp" width="1600" height="893" loading="lazy" alt="簡報第 2 頁"><img src="/curated/newmedia/slides/slide-03.webp" width="1600" height="893" loading="lazy" alt="簡報第 3 頁"><img src="/curated/newmedia/slides/slide-04.webp" width="1600" height="893" loading="lazy" alt="簡報第 4 頁"><img src="/curated/newmedia/slides/slide-05.webp" width="1600" height="893" loading="lazy" alt="簡報第 5 頁"><img src="/curated/newmedia/slides/slide-06.webp" width="1600" height="893" loading="lazy" alt="簡報第 6 頁"><img src="/curated/newmedia/slides/slide-07.webp" width="1600" height="893" loading="lazy" alt="簡報第 7 頁"><img src="/curated/newmedia/slides/slide-08.webp" width="1600" height="893" loading="lazy" alt="簡報第 8 頁"><img src="/curated/newmedia/slides/slide-09.webp" width="1600" height="893" loading="lazy" alt="簡報第 9 頁"><img src="/curated/newmedia/slides/slide-10.webp" width="1600" height="893" loading="lazy" alt="簡報第 10 頁"><img src="/curated/newmedia/slides/slide-11.webp" width="1600" height="893" loading="lazy" alt="簡報第 11 頁"><img src="/curated/newmedia/slides/slide-12.webp" width="1600" height="893" loading="lazy" alt="簡報第 12 頁"></div>
+    </div>
+
+    <p style="margin-top:34px"><a class="btn dark" href="/curated/newmedia/" target="_blank" rel="noopener">看完整成果頁 ↗</a></p>
   </div>
 </section>
 
@@ -982,8 +1057,6 @@ $('#wordForm').addEventListener('submit',e=>{
   if(API_BASE) api('/words',{w:v}); else LS.set('words',S.words);
   $('#wordInput').value=''; renderWords(); toast('已丟進今天的歌裡 🎵');
 });
-$('#songPlayer').addEventListener('error',()=>{},true);
-document.querySelector('#songPlayer source').addEventListener('error',()=>{ $('#songNote').textContent='歌還在現場製作中，完成後會放在這裡。'; });
 
 /* ---------- skills ---------- */
 let skSort='hot';
@@ -1052,6 +1125,15 @@ function renderAll(){ renderPains(); renderPolls(); renderWords(); renderSkills(
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast('已複製'); }
 $('#copyLink').addEventListener('click',e=>{ e.preventDefault(); copyText(location.href.split('#')[0]); });
 
+
+/* ---------- results deck ---------- */
+(function(){
+  const d=$('#rsDeck'); if(!d) return; const n=d.children.length, pos=$('#rsPos');
+  const idx=()=>Math.min(n-1,Math.round(d.scrollLeft/d.clientWidth));
+  const go=i=>d.scrollTo({left:Math.max(0,Math.min(n-1,i))*d.clientWidth,behavior:'smooth'});
+  $('#rsPrev').onclick=()=>go(idx()-1); $('#rsNext').onclick=()=>go(idx()+1);
+  d.addEventListener('scroll',()=>{ pos.textContent=(idx()+1)+' / '+n; },{passive:true});
+})();
 /* images: try images/IMG-xxx.(webp|jpg|png)，都沒有就顯示「待回填」 */
 document.querySelectorAll('.fig[data-img]').forEach(f=>{
   const id=f.dataset.img, img=f.querySelector('img'); const exts=['webp','jpg','png','jpeg']; let i=0;
