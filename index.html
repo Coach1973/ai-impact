@@ -419,7 +419,7 @@ footer b{color:#fff}
         <h3>我最想得到的是⋯</h3>
         <p class="hint">每人一票，可以改選。</p>
         <div class="opts" id="abilityOpts"></div>
-        <form class="addopt" id="addOpt" data-works-form="ai-impact">
+        <form class="addopt" id="addOpt">
           <input name="extra1" id="addOptInput" maxlength="30" placeholder="其他：自己輸入你想學的" aria-label="自己輸入選項">
           <button type="submit">新增並投票</button>
         </form>
@@ -508,7 +508,7 @@ footer b{color:#fff}
         <p class="why">你不用會唱、不用會作曲。給它一個主題、一種曲風，一分鐘後就有一首完整的歌。</p>
         <div class="box">
           <h4>丟一個關鍵字給今天這首歌</h4>
-          <form class="inline-form" id="wordForm" data-works-form="ai-impact">
+          <form class="inline-form" id="wordForm">
             <input name="extra1" id="wordInput" maxlength="12" placeholder="例如：被看見、台中、勇氣" aria-label="歌曲關鍵字">
             <button type="submit">丟進歌裡</button>
           </form>
@@ -635,7 +635,7 @@ footer b{color:#fff}
       </div>
     </div>
     <div class="garden">
-      <form class="form" id="skillForm" data-works-form="ai-impact">
+      <form class="form" id="skillForm">
         <label for="skName">技能名稱</label>
         <input name="extra1" id="skName" maxlength="30" required placeholder="例如：三秒抓住目光的開場">
         <label for="skKind">類型</label>
@@ -674,7 +674,7 @@ footer b{color:#fff}
       <figcaption>最難開口的那一題，往往最重要。</figcaption>
     </figure>
     <div class="qa">
-      <form class="form" id="qForm" data-works-form="ai-impact">
+      <form class="form" id="qForm">
         <label for="qTopic">跟哪一類有關？</label>
         <select name="item" id="qTopic"><option>AI 工具</option><option>流量經營</option><option>鏡頭直播</option><option>個人品牌</option><option>變現接案</option><option>媒體曝光</option><option>其他</option></select>
         <label for="qBody">你的問題</label>
@@ -700,7 +700,7 @@ footer b{color:#fff}
           <h2>一句話，<span class="r">今天帶走了什麼</span></h2>
         </div>
       </div>
-      <form class="inline-form" id="echoForm" style="margin-bottom:28px" data-works-form="ai-impact">
+      <form class="inline-form" id="echoForm" style="margin-bottom:28px">
         <input name="extra1" id="echoInput" maxlength="80" placeholder="例如：原來說話就能變成作品" aria-label="我的收穫" style="background:#111;border-color:#3A3732;color:#fff">
         <button type="submit">貼上收穫牆</button>
       </form>
@@ -777,7 +777,7 @@ footer b{color:#fff}
      POST {API}/skills/{id}/like       ← {delta:1|-1}
      POST {API}/words                  ← {event,w}
    ========================================================= */
-const API_BASE = null;
+const API_BASE = '/api/nmda-ai';
 const EVENT_ID = 'nmda-ai-2026';
 const NS = 'nmda-ai:';
 
@@ -1078,6 +1078,5 @@ if(API_BASE){ $('#modeTag').textContent='連線模式．多人即時'; $('#modeT
 else { bc && (bc.onmessage=()=>refresh()); window.addEventListener('storage',e=>{ if(e.key&&e.key.startsWith(NS)) refresh(); }); }
 renderPainFilter(); refresh(); tick(); renderTimeline();
 </script>
-<script src="/static/works-form.js" defer></script>
 </body>
 </html>
