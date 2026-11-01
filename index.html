@@ -93,6 +93,9 @@ h3{text-wrap:balance;font-family:var(--serif);font-size:30px;line-height:1.35;fo
 .about{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}
 .about p{margin-bottom:18px;color:var(--ink-2)}
 .tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.about p a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+a.tag{color:inherit;text-decoration:none}
+a.tag:hover{border-color:var(--red);color:var(--red)}
 .tag{font-size:20px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 .promise{margin-top:28px;padding:24px 28px;border-left:4px solid var(--red);background:var(--card);border-radius:0 14px 14px 0}
 .promise b{color:var(--red)}
@@ -251,14 +254,18 @@ audio{width:100%;margin-top:14px}
 .vote b{font-family:var(--serif);font-size:30px;line-height:1.1}
 .vote span{font-size:20px}
 .vote.on{background:var(--red);color:#fff}
-.q .body{font-size:21px;line-height:1.6}
+.q{color:var(--ink)}
+.q .body{font-size:21px;line-height:1.6;color:var(--ink)}
 .q .m{font-size:20px;color:var(--mute);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
 .q .m em{font-style:normal;color:var(--red);font-weight:700}
 .echo-wall{columns:3 260px;column-gap:18px}
 .echo{break-inside:avoid;margin-bottom:18px;background:#1B1A18;border:1px solid #2E2C28;border-radius:16px;padding:20px 22px;font-family:var(--serif);font-size:22px;line-height:1.6;color:#F3EFE6}
 .echo small{display:block;font-family:var(--sans);font-size:20px;color:#8D877C;margin-top:8px}
 .dark .form{background:#1B1A18;border-color:#2E2C28}
-.dark .form input,.dark .form textarea{background:#111;border-color:#3A3732;color:#fff}
+.dark .form input,.dark .form textarea,.dark .form select{background:#111;border-color:#3A3732;color:#fff}
+.dark .form select option{background:#111;color:#fff}
+.dark .form label{color:#EDE8DE}
+.dark .form ::placeholder{color:#8D877C;opacity:1}
 
 /* RESOURCES & FOOTER */
 .res{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
@@ -399,8 +406,8 @@ footer b{color:#fff}
       <div class="kicker">01 · ABOUT TODAY</div>
       <h2>一個教「<span class="r">零基礎學 AI</span>」的教練，來到新媒體的舞台</h2>
       <p>協會裡有老師教 AI 短劇，有老師教直播、教鏡頭、教變現。大樹教練的專長很單純：讓完全不懂技術的人，第一次就用 AI 做出拿得出手的作品。</p>
-      <p>他帶團隊二十多年，創辦大樹教育，推動「大樹小講」與「AI 微論壇」。你現在看的這個網頁，也是他用 AI 做出來的——等一下他會在台上重做一次給你看。</p>
-      <div class="tags"><span class="tag">20+ 年團隊領導實戰</span><span class="tag">大樹教育 創辦人</span><span class="tag">大樹小講 主辦</span><span class="tag">AI 微論壇 推動者</span></div>
+      <p>他帶團隊二十多年，創辦<a href="https://www.bymyway.com/" target="_blank" rel="noopener">大樹教育</a>，推動「<a href="https://bigtree-tw.netlify.app/" target="_blank" rel="noopener">大樹小講</a>」與「<a href="https://coach1973.github.io/ai-forum-taichung/" target="_blank" rel="noopener">AI 微論壇</a>」。你現在看的這個網頁，也是他用 AI 做出來的——等一下他會在台上重做一次給你看。</p>
+      <div class="tags"><span class="tag">20+ 年團隊領導實戰</span><a class="tag" href="https://www.bymyway.com/" target="_blank" rel="noopener">大樹教育 創辦人</a><a class="tag" href="https://bigtree-tw.netlify.app/" target="_blank" rel="noopener">大樹小講 主辦</a><a class="tag" href="https://coach1973.github.io/ai-forum-taichung/" target="_blank" rel="noopener">AI 微論壇 推動者</a></div>
       <div class="promise">今天的承諾：<b>不用付費、不用會寫程式</b>，你帶得走至少一個回家就能用的方法。</div>
     </div>
   </div>
