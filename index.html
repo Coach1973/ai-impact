@@ -116,6 +116,10 @@ h3{text-wrap:balance;font-family:var(--serif);font-size:30px;line-height:1.35;fo
 .pain-rank .rk .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8E1414,#E2564A);border-radius:999px;transition:width .8s}
 .pain-rank .rk.top .lb{color:var(--red);font-weight:700}
 .pain-rank .rk-err{font-size:20px;color:var(--red);margin-top:10px}
+.submitbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:22px}
+.submitbar .msg{font-size:20px;line-height:1.5}
+.submitbar .msg.warn{font-weight:700}
+.submitbar button.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .pain{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px;transition:.2s}
 .pain:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
@@ -432,6 +436,7 @@ footer b{color:#fff}
       <div class="mytally">我中了 <b id="myHits">0</b> 個</div>
     </div>
     <div class="pain-grid" id="painGrid"></div>
+    <div class="submitbar" id="painSubmit"><button class="btn" type="button" id="painSubmitBtn">送出我的勾選</button><span class="msg" id="painSubmitMsg"></span></div>
   </div>
 </section>
 
@@ -454,12 +459,13 @@ footer b{color:#fff}
     <div class="poll">
       <div class="panel">
         <h3>我最想得到的是⋯</h3>
-        <p class="hint">每人一票，可以改選。</p>
+        <p class="hint">每人一票，選好後請按下方「送出我的投票」，才會計入統計；之後想改，改選後再送出一次即可。</p>
         <div class="opts" id="abilityOpts"></div>
         <form class="addopt" id="addOpt">
           <input name="extra1" id="addOptInput" maxlength="30" placeholder="其他：自己輸入你想學的" aria-label="自己輸入選項">
-          <button type="submit">新增並投票</button>
+          <button type="submit">新增這個選項</button>
         </form>
+        <div class="submitbar" id="abilitySubmit"><button class="btn" type="button" id="abilitySubmitBtn">送出我的投票</button><span class="msg" id="abilitySubmitMsg"></span></div>
       </div>
       <div class="panel" aria-live="polite">
         <h3>即時統計</h3>
@@ -479,6 +485,7 @@ footer b{color:#fff}
       <h3>暖身一題：你現在用 AI 的程度？</h3>
       <p class="hint">誠實就好，沒有人會看到你選了什麼。</p>
       <div class="mini-row" id="levelOpts"></div>
+      <div class="submitbar" id="levelSubmit"><button class="btn" type="button" id="levelSubmitBtn">送出我的選擇</button><span class="msg" id="levelSubmitMsg"></span></div>
       <div class="bars" id="levelBars" style="margin-top:24px"></div>
     </div>
   </div>
@@ -899,10 +906,35 @@ async function refresh(){
 }
 /* 連線模式：以「這個瀏覽器目前勾了什麼」整份送給伺服器，伺服器自己算票（冪等，不會因為重送、重置而對不上） */
 function visitorId(){ let v = ME.get('vid',null); if(!v){ v = 'v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); ME.set('vid', v); } return v; }
+/* 草稿＝畫面上目前選的；已送出＝按過「送出」的那一份。只有「已送出」會進統計。 */
+const KEYS = { pain:['pains','sent:pains'], ability:['vote:ability','sent:ability'], level:['vote:level','sent:level'] };
+function draftOf(poll){ const v = ME.get(KEYS[poll][0], poll==='pain'?[]:null); return poll==='pain' ? (v||[]) : (v?[v]:[]); }
+function sentOf(poll){ const v = ME.get(KEYS[poll][1], poll==='pain'?[]:null); return poll==='pain' ? (v||[]) : (v?[v]:[]); }
+const sameSet = (a,b)=> a.length===b.length && a.every(x=>b.includes(x));
 function myMarks(){
-  const m = ME.get('pains',[]).map(id=>['pain',id]);
-  for(const poll of ['ability','level']){ const k = ME.get('vote:'+poll,null); if(k) m.push([poll,k]); }
+  const m = [];
+  for(const poll of ['pain','ability','level']) for(const k of sentOf(poll)) m.push([poll,k]);
   return m;
+}
+const SUBMIT_UI = { pain:['#painSubmitBtn','#painSubmitMsg'], ability:['#abilitySubmitBtn','#abilitySubmitMsg'], level:['#levelSubmitBtn','#levelSubmitMsg'] };
+function renderSubmit(poll){
+  const [bs,ms] = SUBMIT_UI[poll]; const btn=$(bs), msg=$(ms); if(!btn||!msg) return;
+  const d=draftOf(poll), t=sentOf(poll), same=sameSet(d,t);
+  msg.className='msg';
+  if(!d.length && !t.length){ btn.disabled=true; msg.textContent='請先選擇，再按「送出」'; }
+  else if(same){ btn.disabled=true; msg.textContent='✅ 已送出，已計入統計（想修改，改選後再按送出）'; }
+  else { btn.disabled=false; msg.classList.add('warn'); msg.textContent='⚠️ 還沒送出！按「送出」才會計入統計'; }
+}
+function renderSubmits(){ ['pain','ability','level'].forEach(renderSubmit); }
+async function submitPoll(poll){
+  const d = draftOf(poll), t = sentOf(poll);
+  if(!API_BASE){   // 單機示範：依差異增減本機票數
+    t.filter(k=>!d.includes(k)).forEach(k=>bump(poll,k,-1)); d.filter(k=>!t.includes(k)).forEach(k=>bump(poll,k,1));
+  }
+  ME.set(KEYS[poll][1], poll==='pain' ? d : (d[0]||null));
+  renderSubmits();
+  if(API_BASE){ const msg=$(SUBMIT_UI[poll][1]); msg.textContent='送出中…'; await syncMarks(); }
+  toast('已送出，已計入統計'); renderSubmits(); renderAll();
 }
 async function syncMarks(){
   if(!API_BASE) return;
@@ -910,7 +942,7 @@ async function syncMarks(){
   refresh();
 }
 function bump(poll, key, delta){
-  if(API_BASE){ setTimeout(syncMarks,0); return; }   // ME 先更新、再整份同步
+  if(API_BASE) return;   // 連線模式只在按「送出」時同步
   const p = S.polls[poll] = S.polls[poll] || {}; p[key] = Math.max(0,(p[key]||0)+delta);
   LS.set('polls', S.polls);
 }
@@ -969,9 +1001,10 @@ function renderPainFilter(){
   $('#painFilter').innerHTML = cats.map(c=>`<button type="button" class="chip ${c===painCat?'on':''}" data-c="${c}">${c}</button>`).join('');
 }
 function renderPainRank(){
+  renderSubmits();
   const c = S.polls.pain || {}; const rows = PAINS.map(p=>({p,n:c[p.id]||0})).sort((a,b)=>b.n-a.n);
   const total = rows.reduce((a,r)=>a+r.n,0), max = Math.max(1,...rows.map(r=>r.n));
-  $('#rkSub').textContent = total ? `目前共 ${total} 次「我也是」・每個人可複選，隨時回來都能再勾` : '還沒有人勾選，第一個勾選的人會出現在這裡';
+  $('#rkSub').textContent = total ? `目前共 ${total} 次「我也是」・每個人可複選，按「送出」後計入，隨時回來都能再送` : '還沒有人送出，第一個送出的人會出現在這裡';
   $('#rkList').innerHTML = rows.map((r,i)=>`<div class="rk ${i===0&&r.n>0?'top':''}"><span class="no">${i+1}</span><span class="lb">${r.p.t}</span><span class="ct">${r.n}<small> 人${total?`・${Math.round(r.n/total*100)}%`:''}</small></span><div class="tr"><i style="width:${r.n/max*100}%"></i></div></div>`).join('');
   $('#rkErr').hidden = !S._err;
 }
@@ -993,7 +1026,7 @@ $('#painFilter').addEventListener('click',e=>{ const b=e.target.closest('[data-c
 $('#painGrid').addEventListener('click',e=>{
   const b=e.target.closest('[data-p]'); if(!b) return; const id=b.dataset.p;
   const mine=ME.get('pains',[]); const on=mine.includes(id);
-  ME.set('pains', on?mine.filter(x=>x!==id):[...mine,id]); bump('pain',id,on?-1:1); renderPains(); renderStats();
+  ME.set('pains', on?mine.filter(x=>x!==id):[...mine,id]); renderPains(); renderStats();
 });
 
 /* ---------- render: polls ---------- */
@@ -1014,11 +1047,11 @@ function renderBars(el, poll, opts, totalEl){
 function vote(poll, key){
   const prev = ME.get('vote:'+poll,null);
   if(prev===key){ return; }
-  if(prev) bump(poll,prev,-1);
-  bump(poll,key,1); ME.set('vote:'+poll,key);
-  toast('已投票！可以隨時改選'); renderPolls(); renderStats();
+  ME.set('vote:'+poll,key);
+  toast('已選好，請按「送出」才會計入統計'); renderPolls(); renderStats();
 }
 function renderPolls(){
+  renderSubmits();
   const ab = abilityOptions();
   renderOpts($('#abilityOpts'),'ability',ab);
   const r = renderBars($('#abilityBars'),'ability',ab,$('#abilityTotal'));
@@ -1037,6 +1070,9 @@ function doReveal(){ const ab=abilityOptions(); const r=renderBars($('#abilityBa
 $('#abilityOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) vote('ability',b.dataset.k); });
 $('#levelOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) vote('level',b.dataset.k); });
 $('#revealBtn').addEventListener('click',doReveal);
+$('#painSubmitBtn').addEventListener('click',()=>submitPoll('pain'));
+$('#abilitySubmitBtn').addEventListener('click',()=>submitPoll('ability'));
+$('#levelSubmitBtn').addEventListener('click',()=>submitPoll('level'));
 $('#addOpt').addEventListener('submit',e=>{
   e.preventDefault(); const v=$('#addOptInput').value.trim(); if(!v) return;
   const ex = abilityOptions().find(o=>o.label===v);
@@ -1154,7 +1190,7 @@ function renderStats(){
   const c=S.polls.ability||{}; $('#sVotes').textContent=Object.values(c).reduce((a,b)=>a+b,0)+Object.values(S.polls.level||{}).reduce((a,b)=>a+b,0);
   $('#sQs').textContent=S.questions.length; $('#sSkills').textContent=S.skills.length;
 }
-function renderAll(){ renderPains(); renderPolls(); renderWords(); renderSkills(); renderQs(); renderEchoes(); renderStats(); }
+function renderAll(){ renderSubmits(); renderPains(); renderPolls(); renderWords(); renderSkills(); renderQs(); renderEchoes(); renderStats(); }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); }catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast('已複製'); }
 $('#copyLink').addEventListener('click',e=>{ e.preventDefault(); copyText(location.href.split('#')[0]); });
 
