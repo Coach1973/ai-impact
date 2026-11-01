@@ -104,6 +104,18 @@ h3{text-wrap:balance;font-family:var(--serif);font-size:30px;line-height:1.35;fo
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;font-size:20px;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pain-rank{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;margin-bottom:28px}
+.pain-rank h3{font-size:27px;margin-bottom:4px}
+.pain-rank .rk-sub{font-size:20px;color:var(--mute);margin-bottom:18px}
+.pain-rank .rk{display:grid;grid-template-columns:34px 1fr auto;gap:2px 12px;align-items:center;padding:7px 0}
+.pain-rank .rk .no{font-family:var(--serif);font-size:22px;color:var(--mute);text-align:center}
+.pain-rank .rk .lb{font-size:20px;line-height:1.4}
+.pain-rank .rk .ct{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--ink)}
+.pain-rank .rk .ct small{font-size:20px;color:var(--mute);font-weight:400}
+.pain-rank .rk .tr{grid-column:2/-1;height:14px;border-radius:999px;background:var(--paper-2);overflow:hidden}
+.pain-rank .rk .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8E1414,#E2564A);border-radius:999px;transition:width .8s}
+.pain-rank .rk.top .lb{color:var(--red);font-weight:700}
+.pain-rank .rk-err{font-size:20px;color:var(--red);margin-top:10px}
 .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .pain{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px 26px 22px;display:flex;flex-direction:column;gap:12px;transition:.2s}
 .pain:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
@@ -414,6 +426,7 @@ footer b{color:#fff}
         <figcaption>被報導不是運氣，是有方法的。</figcaption>
       </figure>
     </div>
+    <div class="pain-rank" id="painRank" aria-live="polite"><h3>大家最卡的事・即時排行</h3><div class="rk-sub" id="rkSub">載入中…</div><div id="rkList"></div><div class="rk-err" id="rkErr" hidden>統計暫時讀不到，會自動重試，您剛才的勾選已經送出。</div></div>
     <div class="pain-tools">
       <div class="chips" id="painFilter" role="group" aria-label="篩選卡關類型"></div>
       <div class="mytally">我中了 <b id="myHits">0</b> 個</div>
@@ -880,7 +893,7 @@ async function api(path, body){
   if(!r.ok) throw new Error(r.status); return r.json().catch(()=>({}));
 }
 async function refresh(){
-  if(API_BASE){ try{ S = Object.assign(S, await api('/state?event='+EVENT_ID)); }catch(e){} }
+  if(API_BASE){ try{ S = Object.assign(S, await api('/state?event='+EVENT_ID), {_err:false}); }catch(e){ S._err = true; } }
   else loadLocal();
   renderAll();
 }
@@ -943,7 +956,15 @@ function renderPainFilter(){
   const cats = ['全部',...new Set(PAINS.map(p=>p.cat))];
   $('#painFilter').innerHTML = cats.map(c=>`<button type="button" class="chip ${c===painCat?'on':''}" data-c="${c}">${c}</button>`).join('');
 }
+function renderPainRank(){
+  const c = S.polls.pain || {}; const rows = PAINS.map(p=>({p,n:c[p.id]||0})).sort((a,b)=>b.n-a.n);
+  const total = rows.reduce((a,r)=>a+r.n,0), max = Math.max(1,...rows.map(r=>r.n));
+  $('#rkSub').textContent = total ? `目前共 ${total} 次「我也是」・每個人可複選，隨時回來都能再勾` : '還沒有人勾選，第一個勾選的人會出現在這裡';
+  $('#rkList').innerHTML = rows.map((r,i)=>`<div class="rk ${i===0&&r.n>0?'top':''}"><span class="no">${i+1}</span><span class="lb">${r.p.t}</span><span class="ct">${r.n}<small> 人${total?`・${Math.round(r.n/total*100)}%`:''}</small></span><div class="tr"><i style="width:${r.n/max*100}%"></i></div></div>`).join('');
+  $('#rkErr').hidden = !S._err;
+}
 function renderPains(){
+  renderPainRank();
   const mine = ME.get('pains',[]); const counts = S.polls.pain || {};
   $('#myHits').textContent = mine.length;
   $('#painGrid').innerHTML = PAINS.filter(p=>painCat==='全部'||p.cat===painCat).map(p=>`
