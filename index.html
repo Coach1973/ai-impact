@@ -897,10 +897,22 @@ async function refresh(){
   else loadLocal();
   renderAll();
 }
+/* 連線模式：以「這個瀏覽器目前勾了什麼」整份送給伺服器，伺服器自己算票（冪等，不會因為重送、重置而對不上） */
+function visitorId(){ let v = ME.get('vid',null); if(!v){ v = 'v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); ME.set('vid', v); } return v; }
+function myMarks(){
+  const m = ME.get('pains',[]).map(id=>['pain',id]);
+  for(const poll of ['ability','level']){ const k = ME.get('vote:'+poll,null); if(k) m.push([poll,k]); }
+  return m;
+}
+async function syncMarks(){
+  if(!API_BASE) return;
+  try{ await api('/marks/sync',{visitor:visitorId(), marks:myMarks()}); S._err=false; }catch(e){ S._err=true; }
+  refresh();
+}
 function bump(poll, key, delta){
-  if(API_BASE){ api('/polls/'+poll+'/vote',{option:key,delta}).then(refresh); }
+  if(API_BASE){ setTimeout(syncMarks,0); return; }   // ME 先更新、再整份同步
   const p = S.polls[poll] = S.polls[poll] || {}; p[key] = Math.max(0,(p[key]||0)+delta);
-  if(!API_BASE) LS.set('polls', S.polls);
+  LS.set('polls', S.polls);
 }
 
 /* ---------- data ---------- */
@@ -1177,7 +1189,7 @@ admin.addEventListener('click',e=>{ const a=e.target.dataset.a; if(!a) return;
     LS.set('polls',S.polls); refresh(); toast('已載入彩排資料（正式開場前請清空）'); }
 });
 
-if(API_BASE){ $('#modeTag').textContent='連線模式．多人即時'; $('#modeTag').classList.add('live'); setInterval(refresh,4000); }
+if(API_BASE){ $('#modeTag').textContent='連線模式．多人即時'; $('#modeTag').classList.add('live'); syncMarks(); setInterval(refresh,4000); setInterval(syncMarks,30000); }
 else { bc && (bc.onmessage=()=>refresh()); window.addEventListener('storage',e=>{ if(e.key&&e.key.startsWith(NS)) refresh(); }); }
 renderPainFilter(); refresh(); tick(); renderTimeline();
 </script>
