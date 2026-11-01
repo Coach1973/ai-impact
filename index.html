@@ -1225,6 +1225,14 @@ admin.addEventListener('click',e=>{ const a=e.target.dataset.a; if(!a) return;
     LS.set('polls',S.polls); refresh(); toast('已載入彩排資料（正式開場前請清空）'); }
 });
 
+/* 一次性搬移：改版前（點了就算）留在瀏覽器裡的勾選，視為已送出，不需要使用者再按一次 */
+(function migrateLegacyMarks(){
+  if(!API_BASE || ME.get('mig1',false)) return;
+  for(const poll of ['pain','ability','level']){
+    const none='__none__'; if(ME.get(KEYS[poll][1],none)===none){ const d=ME.get(KEYS[poll][0],none); if(d!==none) ME.set(KEYS[poll][1], d); }
+  }
+  ME.set('mig1',true);
+})();
 if(API_BASE){ $('#modeTag').textContent='連線模式．多人即時'; $('#modeTag').classList.add('live'); syncMarks(); setInterval(refresh,4000); setInterval(syncMarks,30000); }
 else { bc && (bc.onmessage=()=>refresh()); window.addEventListener('storage',e=>{ if(e.key&&e.key.startsWith(NS)) refresh(); }); }
 renderPainFilter(); refresh(); tick(); renderTimeline();
